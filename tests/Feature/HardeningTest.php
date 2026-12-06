@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\SoccerAPI\SoccerAPIController;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use ReflectionMethod;
 use Tests\TestCase;
 

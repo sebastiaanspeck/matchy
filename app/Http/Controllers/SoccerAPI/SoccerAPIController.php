@@ -62,7 +62,7 @@ class SoccerAPIController extends BaseController
 
         $league = self::makeCall('league_by_id', 'country;currentSeason', $leagueId);
 
-        log::info('League details for: '.$league->current_season_id);
+        Log::info('League details for: '.$league->current_season_id);
 
         $standingsRaw = self::groupStandings(
             self::makeCall('standings', 'participant;details.type;group;stage', $league->current_season_id ?? 0)
@@ -436,8 +436,8 @@ class SoccerAPIController extends BaseController
             $date = $request->query('date');
 
             if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-                $parsed = \DateTime::createFromFormat('!Y-m-d', $date);
-                $errors = \DateTime::getLastErrors();
+                $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+                $errors = DateTime::getLastErrors();
 
                 if ($parsed !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))) {
                     return $parsed->format('Y-m-d');
