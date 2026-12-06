@@ -509,10 +509,9 @@ class SoccerAPIController extends BaseController
             return 'phone';
         } elseif ($agent->isTablet()) {
             return 'tablet';
-        } elseif ($agent->isRobot()) {
-            return 'robot';
         }
 
+        // Robots and unrecognised agents get the desktop views.
         return 'desktop';
     }
 
