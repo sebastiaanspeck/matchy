@@ -2,7 +2,7 @@
     "private": true,
     "scripts": {
         "dev": "npm run build",
-        "build": "sass --load-path=node_modules --style=compressed --no-source-map --quiet-deps --silence-deprecation=import,global-builtin,color-functions,mixed-decls resources/sass/app.scss public/css/app.css",
+        "build": "sass --load-path=node_modules --style=compressed --no-charset --no-source-map --quiet-deps --silence-deprecation=import,global-builtin,color-functions,mixed-decls resources/sass/app.scss public/css/app.css",
         "watch": "npm run build -- --watch"
     },
     "devDependencies": {

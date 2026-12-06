@@ -83,10 +83,8 @@ so every visitor keeps their own list in an encrypted cookie. Also make sure `AP
 
 ## Stylesheet
 
-`public/css/app.css` is committed. It was built with Bootstrap 4.1.2 and is **not** regenerated automatically.
-`npm install && npm run build` compiles `resources/sass/app.scss` with the `sass` CLI against Bootstrap `^4.6`;
-the result is close to, but not identical with, the committed file (no autoprefixer, slightly different colour
-maths), so check the site visually before committing a rebuilt file.
+`public/css/app.css` is committed and built from `resources/sass/app.scss` with Bootstrap 4.6.x (the 4.x line
+the views are written for). Rebuild it with `npm install && npm run build` (uses the `sass` CLI) and commit the result.
 
 ## Special thanks to
 
