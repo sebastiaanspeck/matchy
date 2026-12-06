@@ -61,4 +61,27 @@ class FavoritesTest extends TestCase
         $this->assertSame([], FilebaseController::getField('favorite_teams'));
         $this->assertSame([], FilebaseController::getField('favorite_leagues'));
     }
+
+    public function test_cookie_mode_keeps_favorites_per_visitor_and_leaves_the_shared_file_alone(): void
+    {
+        config(['favorites.storage' => 'cookie']);
+
+        $this->post('/update_favorite_teams/42')
+            ->assertRedirect()
+            ->assertCookie('favorite_teams', '42');
+
+        $this->assertFileDoesNotExist($this->path);
+        $this->assertSame([], FilebaseController::getField('favorite_teams'));
+    }
+
+    public function test_the_number_of_favorites_is_capped(): void
+    {
+        config(['favorites.max_items' => 2]);
+
+        foreach ([1, 2, 3] as $id) {
+            $this->post("/update_favorite_teams/{$id}")->assertRedirect();
+        }
+
+        $this->assertSame(['1', '2'], FilebaseController::getField('favorite_teams'));
+    }
 }
