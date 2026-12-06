@@ -69,6 +69,25 @@ php artisan view:clear
 php artisan route:clear
 ```
 
+## Favorites and public deployments
+
+By default the favorite teams and leagues are stored in one shared file (`database/filebase/preferences.json`),
+which is fine for a private installation. If other people can reach your site, set
+
+```env
+FAVORITES_STORAGE=cookie
+```
+
+so every visitor keeps their own list in an encrypted cookie. Also make sure `APP_DEBUG=false` and, behind HTTPS,
+`SESSION_SECURE_COOKIE=true` in production.
+
+## Stylesheet
+
+`public/css/app.css` is committed. It was built with Bootstrap 4.1.2 and is **not** regenerated automatically.
+`npm install && npm run build` compiles `resources/sass/app.scss` with the `sass` CLI against Bootstrap `^4.6`;
+the result is close to, but not identical with, the committed file (no autoprefixer, slightly different colour
+maths), so check the site visually before committing a rebuilt file.
+
 ## Special thanks to
 
 [kirill-latish](https://github.com/kirill-latish/laravel-sportmonks-soccer)

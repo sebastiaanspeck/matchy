@@ -157,3 +157,24 @@ caption {
         font-size: 15px!important;
     }
 }
+/* Favorite toggles are POST forms (CSRF protected); make them look like the old star links. */
+.favorite-form {
+    display: inline;
+    margin: 0;
+}
+
+.favorite-btn {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--bs-link-color, #0d6efd);
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+.favorite-btn:hover {
+    color: var(--bs-link-hover-color, #0a58ca);
+}

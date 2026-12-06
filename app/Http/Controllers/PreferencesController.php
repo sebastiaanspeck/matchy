@@ -21,7 +21,7 @@ class PreferencesController extends BaseController
             if (($key = array_search($teamId, $favorite_teams)) !== false) {
                 unset($favorite_teams[$key]);
             }
-        } else {
+        } elseif (count($favorite_teams) < config('favorites.max_items')) {
             $favorite_teams[] = $teamId;
         }
 
@@ -61,7 +61,7 @@ class PreferencesController extends BaseController
             if (($key = array_search($leagueId, $favorite_leagues)) !== false) {
                 unset($favorite_leagues[$key]);
             }
-        } else {
+        } elseif (count($favorite_leagues) < config('favorites.max_items')) {
             $favorite_leagues[] = $leagueId;
         }
 
