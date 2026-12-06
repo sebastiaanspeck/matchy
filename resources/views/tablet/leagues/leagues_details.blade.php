@@ -13,7 +13,7 @@
         <div id="heading" class="text-center">
             <table width="100%">
                 <tr>
-                    <td><h3><a href="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}"><i class="{{ $favorite_league }} fa-star fa-fw fa-xs" aria-hidden="true" style="transform: translate(10%, -10%);"></i></a>&nbsp;{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("leagues", $league->name) }} - {{$league->season->data->name}}</h3></td>
+                    <td><h3><form method="POST" action="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_league }} fa-star fa-fw fa-xs" aria-hidden="true" style="transform: translate(10%, -10%);"></i></button></form>&nbsp;{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("leagues", $league->name) }} - {{$league->season->data->name}}</h3></td>
                 </tr>
             </table>
         </div>

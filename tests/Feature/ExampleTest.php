@@ -6,20 +6,20 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     *
-     * @return void
-     */
-    public function test_basic_test()
+    public function test_home_page_loads(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertOk();
+    }
 
-        // Stop here and mark this test as incomplete.
-        $this->markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+    public function test_home_page_loads_for_robots_and_curl(): void
+    {
+        foreach (['Googlebot/2.1 (+http://www.google.com/bot.html)', 'curl/8.5.0', ''] as $ua) {
+            $this->withHeaders(['User-Agent' => $ua])->get('/')->assertOk();
+        }
+    }
 
-        $response->assertStatus(200);
+    public function test_unknown_page_is_not_found(): void
+    {
+        $this->get('/does-not-exist')->assertNotFound();
     }
 }

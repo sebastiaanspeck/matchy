@@ -1,24 +1,15 @@
 {
     "private": true,
     "scripts": {
-        "dev": "mix",
-        "watch": "mix watch",
-        "prod": "mix --production"
+        "dev": "npm run build",
+        "build": "npm run build:css && npm run build:js",
+        "build:css": "sass --load-path=node_modules --style=compressed --no-charset --no-source-map --quiet-deps --silence-deprecation=import,global-builtin,color-functions,mixed-decls resources/sass/app.scss public/css/app.css",
+        "build:js": "cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js public/js/app.js",
+        "watch": "npm run build:css -- --watch"
     },
     "devDependencies": {
-        "@vue/compiler-sfc": "^3.5.38",
-        "axios": "^1.16.0",
+        "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.3",
-        "cross-env": "^7.0",
-        "jquery": "^3.5",
-        "laravel-mix": "^6.0.49",
-        "lodash": "^4.18.1",
-        "popper.js": "^1.12",
-        "resolve-url-loader": "^5.0.0",
-        "sass": "^1.101.0",
-        "sass-loader": "^12.6.0",
-        "vue": "^3.5.13",
-        "vue-loader": "^17.4.2",
-        "webpack": "^5.73.0"
+        "sass": "^1.80.0"
     }
 }

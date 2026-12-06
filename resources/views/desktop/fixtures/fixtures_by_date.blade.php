@@ -93,11 +93,11 @@
                             @endif
                         </td>
                         {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
-                        <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a>&nbsp;<a href="{{ route("setFavoriteTeams", ["id" => $homeTeam->id]) }}"><i class="{{ in_array($homeTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></a></td>
+                        <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a>&nbsp;<form method="POST" action="{{ route("setFavoriteTeams", ["id" => $homeTeam->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ in_array($homeTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></button></form></td>
                         {{-- show score, if FT_PEN -> show penalty score, if AET -> show (ET) --}}
                         <td scope="row" class="td-score">{!! nl2br(e($scoreLine)) !!}</td>
                         {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
-                        <td scope="row" class="td-away"><a href="{{ route("setFavoriteTeams", ["id" => $awayTeam->id]) }}"><i class="{{ in_array($awayTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></a>&nbsp;<a href="{{route("teamsDetails", ["id" => $awayTeam->id])}}" class={{$awayTeamClass}}><img src="{{ $awayTeamLogo }}" alt="team_logo">&nbsp;{{$awayTeam->name}}</a></td>
+                        <td scope="row" class="td-away"><form method="POST" action="{{ route("setFavoriteTeams", ["id" => $awayTeam->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ in_array($awayTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></button></form>&nbsp;<a href="{{route("teamsDetails", ["id" => $awayTeam->id])}}" class={{$awayTeamClass}}><img src="{{ $awayTeamLogo }}" alt="team_logo">&nbsp;{{$awayTeam->name}}</a></td>
                         <td scope="row" class="td-action"><a href="{{route("fixturesDetails", ["id" => $fixture->id])}}"><i class="fa fa-info-circle" aria-hidden="true" ></i></a></td>
                     </tr>
                 @else
@@ -107,7 +107,7 @@
                             @if($last_round_id !== $fixture->round->data->name)
                                 <tr>
                                     <td class="fixture-league-header" colspan="5">
-                                        <a href="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}"><i class="{{ $favorite_league }} fa-star fa-fw" aria-hidden="true"></i></a>&nbsp;
+                                        <form method="POST" action="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_league }} fa-star fa-fw" aria-hidden="true"></i></button></form>&nbsp;
                                         <a href="{{route("leaguesDetails", ["id" => $league->id])}}">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("leagues", $league->name) }}</a> -
                                         @if($fixture->stage->data->name !== "Regular Season")
                                             {{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("cup_stages", $fixture->stage->data->name) }} -
@@ -118,7 +118,7 @@
                         @elseif($last_stage_id !== $fixture->stage->data->name)
                             <tr>
                                 <td class="fixture-league-header" colspan="5">
-                                    <a href="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}"><i class="{{ $favorite_league }} fa-star fa-fw" aria-hidden="true"></i></a>&nbsp;
+                                    <form method="POST" action="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_league }} fa-star fa-fw" aria-hidden="true"></i></button></form>&nbsp;
                                     <a href="{{route("leaguesDetails", ["id" => $league->id])}}">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("leagues", $league->name) }}</a> -
                                     {{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("cup_stages", $fixture->stage->data->name) }}
                                 </td>
@@ -141,11 +141,11 @@
                                 @endif
                             </td>
                             {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
-                            <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a>&nbsp;<a href="{{ route("setFavoriteTeams", ["id" => $homeTeam->id]) }}"><i class="{{ in_array($homeTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></a></td>
+                            <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a>&nbsp;<form method="POST" action="{{ route("setFavoriteTeams", ["id" => $homeTeam->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ in_array($homeTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></button></form></td>
                             {{-- show score, if FT_PEN -> show penalty score, if AET -> show (ET) --}}
                             <td scope="row" class="td-score">{!! nl2br(e($scoreLine)) !!}</td>
                             {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
-                            <td scope="row" class="td-away"><a href="{{ route("setFavoriteTeams", ["id" => $awayTeam->id]) }}"><i class="{{ in_array($awayTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></a>&nbsp;<a href="{{route("teamsDetails", ["id" => $awayTeam->id])}}" class={{$awayTeamClass}}><img src="{{ $awayTeamLogo }}" alt="team_logo">&nbsp;{{$awayTeam->name}}</a></td>
+                            <td scope="row" class="td-away"><form method="POST" action="{{ route("setFavoriteTeams", ["id" => $awayTeam->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ in_array($awayTeam->id, $favorite_teams) ? 'fas' : 'far' }} fa-star fa-fw" aria-hidden="true"></i></button></form>&nbsp;<a href="{{route("teamsDetails", ["id" => $awayTeam->id])}}" class={{$awayTeamClass}}><img src="{{ $awayTeamLogo }}" alt="team_logo">&nbsp;{{$awayTeam->name}}</a></td>
                             <td scope="row" class="td-action"><a href="{{route("fixturesDetails", ["id" => $fixture->id])}}"><i class="fa fa-info-circle" aria-hidden="true" ></i></a></td>
                         </tr>
                 @endif

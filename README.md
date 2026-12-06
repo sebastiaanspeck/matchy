@@ -9,7 +9,7 @@ API documentation can be found in the [Sportmonks Football API documentation](ht
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.4+
 - Composer
 - A [Sportmonks API token](https://www.sportmonks.com/register) (free tier available)
 
@@ -68,6 +68,23 @@ composer dump-autoload
 php artisan view:clear
 php artisan route:clear
 ```
+
+## Favorites and public deployments
+
+By default the favorite teams and leagues are stored in one shared file (`database/filebase/preferences.json`),
+which is fine for a private installation. If other people can reach your site, set
+
+```env
+FAVORITES_STORAGE=cookie
+```
+
+so every visitor keeps their own list in an encrypted cookie. Also make sure `APP_DEBUG=false` and, behind HTTPS,
+`SESSION_SECURE_COOKIE=true` in production.
+
+## Stylesheet
+
+`public/css/app.css` is committed and built from `resources/sass/app.scss` with Bootstrap 4.6.x (the 4.x line
+the views are written for). Rebuild it with `npm install && npm run build` (uses the `sass` CLI) and commit the result.
 
 ## Special thanks to
 

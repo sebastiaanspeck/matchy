@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Filebase;
 
 use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Support\Facades\Cookie;
 
 class FilebaseController extends BaseController
 {
@@ -49,13 +50,22 @@ class FilebaseController extends BaseController
             mkdir($dir, 0755, true);
         }
 
-        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT));
+        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    private static function usesCookie(string $field): bool
+    {
+        return str_starts_with($field, 'favorite') && config('favorites.storage') === 'cookie';
     }
 
     public static function getField(string $field): array|string|bool
     {
-        $data = self::readAll();
-        $value = $data[$field] ?? null;
+        if (self::usesCookie($field)) {
+            $value = request()->cookie($field, '');
+            $value = is_string($value) && preg_match('/^[0-9,]*$/', $value) ? $value : '';
+        } else {
+            $value = self::readAll()[$field] ?? null;
+        }
 
         if (str_contains($field, 'favorite')) {
             $list = explode(',', (string) $value);
@@ -68,6 +78,12 @@ class FilebaseController extends BaseController
 
     public static function setField(string $field, mixed $value): void
     {
+        if (self::usesCookie($field)) {
+            Cookie::queue(Cookie::make($field, (string) $value, 60 * 24 * 365, '/', null, request()->isSecure(), true, false, 'lax'));
+
+            return;
+        }
+
         $data = self::readAll();
         $data[$field] = $value;
 

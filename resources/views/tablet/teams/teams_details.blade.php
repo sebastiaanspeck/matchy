@@ -15,7 +15,7 @@
                             $favorite_team = "fas";
                         }
                     @endphp
-                    <td class="align-top"><h3><a href="{{ route("setFavoriteTeams", ["id" => $team->id]) }}"><i class="{{ $favorite_team }} fa-star fa-fw fa-xs" aria-hidden="true" style="transform: translate(10%, -10%);"></i></a>&nbsp;{{$team->name}}</h3></td>
+                    <td class="align-top"><h3><form method="POST" action="{{ route("setFavoriteTeams", ["id" => $team->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_team }} fa-star fa-fw fa-xs" aria-hidden="true" style="transform: translate(10%, -10%);"></i></button></form>&nbsp;{{$team->name}}</h3></td>
                 </tr>
                 @if(isset($coach))
                     <tr>

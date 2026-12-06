@@ -151,9 +151,9 @@
                     @endif
                     <tr style="height: 10px"></tr>
                     <tr>
-                        <td width="49%" class="align-top"><h5><a href="{{ route("setFavoriteTeams", ["id" => $homeTeam->id]) }}"><i class="{{ $favorite_homeTeam }} fa-star fa-fw" aria-hidden="true"></i></a>&nbsp;<a href="{{ route("teamsDetails", ["id" => $homeTeam->id]) }}">{{ $homeTeam->name }}</a></h5></td>
+                        <td width="49%" class="align-top"><h5><form method="POST" action="{{ route("setFavoriteTeams", ["id" => $homeTeam->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_homeTeam }} fa-star fa-fw" aria-hidden="true"></i></button></form>&nbsp;<a href="{{ route("teamsDetails", ["id" => $homeTeam->id]) }}">{{ $homeTeam->name }}</a></h5></td>
                         <td></td>
-                        <td width="49%" class="align-top"><h5><a href="{{ route("setFavoriteTeams", ["id" => $awayTeam->id]) }}"><i class="{{ $favorite_awayTeam }} fa-star fa-fw" aria-hidden="true"></i></a>&nbsp;<a href="{{ route("teamsDetails", ["id" => $awayTeam->id]) }}">{{ $awayTeam->name }}</a></h5></td>
+                        <td width="49%" class="align-top"><h5><form method="POST" action="{{ route("setFavoriteTeams", ["id" => $awayTeam->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_awayTeam }} fa-star fa-fw" aria-hidden="true"></i></button></form>&nbsp;<a href="{{ route("teamsDetails", ["id" => $awayTeam->id]) }}">{{ $awayTeam->name }}</a></h5></td>
                     </tr>
                 </table>
 
