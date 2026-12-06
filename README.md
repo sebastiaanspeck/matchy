@@ -9,7 +9,7 @@ API documentation can be found in the [Sportmonks Football API documentation](ht
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.4+
 - Composer
 - A [Sportmonks API token](https://www.sportmonks.com/register) (free tier available)
 
