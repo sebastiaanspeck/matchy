@@ -68,7 +68,7 @@ class SoccerAPIController extends BaseController
         );
         $lastFixtures = [];
         $upcomingFixtures = [];
-        $numberOfMatches = $request->query('matches', 10);
+        $numberOfMatches = self::getNumberOfMatches($request);
         $topscorers = [];
 
         if (! empty($league->current_season_id)) {
@@ -188,7 +188,7 @@ class SoccerAPIController extends BaseController
     {
         $deviceType = self::getDeviceType();
         $dateFormat = self::getDateFormat();
-        $numberOfMatches = $request->query('matches', 10);
+        $numberOfMatches = self::getNumberOfMatches($request);
 
         $team = self::makeCall('team_by_id', 'players;coaches.coach;latest.participants;latest.league;latest.state;latest.scores;latest.round;latest.stage;upcoming.participants;upcoming.league;upcoming.state;upcoming.scores;upcoming.round;upcoming.stage', $teamId);
         $coach = $team->coach->data ?? null;
@@ -432,17 +432,53 @@ class SoccerAPIController extends BaseController
         }
 
         if ($request->has('date')) {
-            return $request->query('date');
+            $date = $request->query('date');
+
+            if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                $parsed = \DateTime::createFromFormat('!Y-m-d', $date);
+                $errors = \DateTime::getLastErrors();
+
+                if ($parsed !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))) {
+                    return $parsed->format('Y-m-d');
+                }
+            }
+
+            return Carbon::now()->toDateString();
         }
 
         return Carbon::now()->toDateString();
+    }
+
+    private static function getNumberOfMatches(Request $request): int
+    {
+        $value = filter_var($request->query('matches', 10), FILTER_VALIDATE_INT);
+
+        return $value === false ? 10 : max(1, min(100, $value));
+    }
+
+    /**
+     * Remove API tokens from text (the Sportmonks client sends the token as a
+     * query parameter, so exception messages can contain it).
+     */
+    private static function redactSecrets(string $text): string
+    {
+        return preg_replace('/(api_token=)[^&\s"\']+/i', '$1[redacted]', $text) ?? '';
     }
 
     public static function getTeamLogo(?string $file, int $height, int $width): string
     {
         if ($file !== null) {
             $file = preg_replace("/cdn\.sportmonks/", 'sportmonks.gumlet', $file)."?height={$height}&width={$width}";
-            $headers = @get_headers($file);
+            $host = parse_url($file, PHP_URL_HOST);
+
+            // Only probe known image hosts over HTTPS, with a short timeout.
+            if (! is_string($host)
+                || parse_url($file, PHP_URL_SCHEME) !== 'https'
+                || ! preg_match('/^(?:[a-z0-9-]+\.)*(?:sportmonks\.com|sportmonks\.gumlet\.[a-z]+)$/i', $host)) {
+                return '/images/team_logos/16/Unknown.png';
+            }
+
+            $headers = @get_headers($file, false, stream_context_create(['http' => ['timeout' => 3]]));
 
             if ($headers && stripos($headers[0], '200 OK') !== false) {
                 return $file;
@@ -493,10 +529,10 @@ class SoccerAPIController extends BaseController
                 default => [],
             };
         } catch (\Exception $e) {
-            Log::error('Sportmonks call API error: '.$e->getMessage());
+            Log::error('Sportmonks call API error: '.self::redactSecrets($e->getMessage()));
 
             if ($abort) {
-                abort(500, $e->getMessage());
+                abort(500, 'The data provider could not be reached.');
             }
 
             return [];
@@ -513,10 +549,10 @@ class SoccerAPIController extends BaseController
                     $smCode >= 4000 => 403,
                     default => 500,
                 };
-                Log::error('Sportmonks API error: '.$resource['message'], ['sm_code' => $smCode, 'type' => $type]);
+                Log::error('Sportmonks API error: '.self::redactSecrets((string) $resource['message']), ['sm_code' => $smCode, 'type' => $type]);
 
                 if ($abort) {
-                    abort($httpCode, $resource['message']);
+                    abort($httpCode, 'The data provider returned an error.');
                 }
 
                 return [];

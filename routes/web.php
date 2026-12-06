@@ -25,21 +25,21 @@ Route::get('/', function () {
 
 // Leagues
 Route::get('/leagues', [SoccerAPIController::class, 'allLeagues'])->name('leagues');
-Route::get('/leagues/{id}', [SoccerAPIController::class, 'leaguesDetails'])->name('leaguesDetails');
+Route::get('/leagues/{id}', [SoccerAPIController::class, 'leaguesDetails'])->name('leaguesDetails')->whereNumber('id');
 
 // Livescores
 Route::get('/livescores/{type}', [SoccerAPIController::class, 'livescores'])->name('livescores');
 
 // Fixtures
 Route::get('/fixtures', [SoccerAPIController::class, 'fixturesByDate'])->name('fixturesByDate');
-Route::get('/fixtures/{id}', [SoccerAPIController::class, 'fixturesDetails'])->name('fixturesDetails');
+Route::get('/fixtures/{id}', [SoccerAPIController::class, 'fixturesDetails'])->name('fixturesDetails')->whereNumber('id');
 
 // Teams
-Route::get('/teams/{id}', [SoccerAPIController::class, 'teamsDetails'])->name('teamsDetails');
+Route::get('/teams/{id}', [SoccerAPIController::class, 'teamsDetails'])->name('teamsDetails')->whereNumber('id');
 
 // Favorites
 Route::get('/favorite_teams', [SoccerAPIController::class, 'favoriteTeams'])->name('favoriteTeams');
 Route::get('/favorite_leagues', [SoccerAPIController::class, 'favoriteLeagues'])->name('favoriteLeagues');
 
-Route::get('/update_favorite_teams/{id}', [PreferencesController::class, 'setFavoriteTeams'])->name('setFavoriteTeams');
-Route::get('/update_favorite_leagues/{id}', [PreferencesController::class, 'setFavoriteLeagues'])->name('setFavoriteLeagues');
+Route::get('/update_favorite_teams/{id}', [PreferencesController::class, 'setFavoriteTeams'])->name('setFavoriteTeams')->whereNumber('id');
+Route::get('/update_favorite_leagues/{id}', [PreferencesController::class, 'setFavoriteLeagues'])->name('setFavoriteLeagues')->whereNumber('id');

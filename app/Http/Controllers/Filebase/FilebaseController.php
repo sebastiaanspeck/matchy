@@ -49,7 +49,7 @@ class FilebaseController extends BaseController
             mkdir($dir, 0755, true);
         }
 
-        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT));
+        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT), LOCK_EX);
     }
 
     public static function getField(string $field): array|string|bool
