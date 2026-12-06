@@ -6,7 +6,7 @@
         "watch": "npm run build -- --watch"
     },
     "devDependencies": {
-        "bootstrap": "^5.3.3",
+        "bootstrap": "^4.6.2",
         "sass": "^1.80.0"
     }
 }
