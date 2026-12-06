@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -61,7 +62,7 @@ class SoccerAPIController extends BaseController
 
         $league = self::makeCall('league_by_id', 'country;currentSeason', $leagueId);
 
-        log::info('League details for: '.$league->current_season_id);
+        Log::info('League details for: '.$league->current_season_id);
 
         $standingsRaw = self::groupStandings(
             self::makeCall('standings', 'participant;details.type;group;stage', $league->current_season_id ?? 0)
@@ -435,8 +436,8 @@ class SoccerAPIController extends BaseController
             $date = $request->query('date');
 
             if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-                $parsed = \DateTime::createFromFormat('!Y-m-d', $date);
-                $errors = \DateTime::getLastErrors();
+                $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+                $errors = DateTime::getLastErrors();
 
                 if ($parsed !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))) {
                     return $parsed->format('Y-m-d');
@@ -478,9 +479,19 @@ class SoccerAPIController extends BaseController
                 return '/images/team_logos/16/Unknown.png';
             }
 
-            $headers = @get_headers($file, false, stream_context_create(['http' => ['timeout' => 3]]));
+            // Probing is a blocking network call per logo; remember the outcome so a
+            // page with many logos (or a repeated request) does not hit the CDN each time.
+            $key = 'team-logo:'.sha1($file);
+            $available = Cache::get($key);
 
-            if ($headers && stripos($headers[0], '200 OK') !== false) {
+            if ($available === null) {
+                $headers = @get_headers($file, false, stream_context_create(['http' => ['timeout' => 3]]));
+                $available = (bool) ($headers && stripos($headers[0], '200 OK') !== false);
+
+                Cache::put($key, $available, $available ? now()->addDay() : now()->addMinutes(10));
+            }
+
+            if ($available) {
                 return $file;
             }
         }
@@ -498,10 +509,9 @@ class SoccerAPIController extends BaseController
             return 'phone';
         } elseif ($agent->isTablet()) {
             return 'tablet';
-        } elseif ($agent->isRobot()) {
-            return 'robot';
         }
 
+        // Robots and unrecognised agents get the desktop views.
         return 'desktop';
     }
 

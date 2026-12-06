@@ -3,24 +3,9 @@
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\SoccerAPI\SoccerAPIController;
 use Illuminate\Support\Facades\Route;
-use Jenssegers\Agent\Agent;
 
 Route::get('/', function () {
-    $agent = new Agent;
-
-    if ($agent->isDesktop()) {
-        $deviceType = 'desktop';
-    } elseif ($agent->isPhone()) {
-        $deviceType = 'phone';
-    } elseif ($agent->isTablet()) {
-        $deviceType = 'tablet';
-    } elseif ($agent->isRobot()) {
-        $deviceType = 'robot';
-    } else {
-        $deviceType = 'other';
-    }
-
-    return view("{$deviceType}/home");
+    return view(SoccerAPIController::getDeviceType().'/home');
 });
 
 // Leagues
