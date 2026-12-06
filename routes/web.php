@@ -41,5 +41,5 @@ Route::get('/teams/{id}', [SoccerAPIController::class, 'teamsDetails'])->name('t
 Route::get('/favorite_teams', [SoccerAPIController::class, 'favoriteTeams'])->name('favoriteTeams');
 Route::get('/favorite_leagues', [SoccerAPIController::class, 'favoriteLeagues'])->name('favoriteLeagues');
 
-Route::get('/update_favorite_teams/{id}', [PreferencesController::class, 'setFavoriteTeams'])->name('setFavoriteTeams')->whereNumber('id');
-Route::get('/update_favorite_leagues/{id}', [PreferencesController::class, 'setFavoriteLeagues'])->name('setFavoriteLeagues')->whereNumber('id');
+Route::post('/update_favorite_teams/{id}', [PreferencesController::class, 'setFavoriteTeams'])->name('setFavoriteTeams')->whereNumber('id');
+Route::post('/update_favorite_leagues/{id}', [PreferencesController::class, 'setFavoriteLeagues'])->name('setFavoriteLeagues')->whereNumber('id');
