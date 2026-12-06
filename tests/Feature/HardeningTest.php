@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\SoccerAPI\SoccerAPIController;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
 use ReflectionMethod;
 use Tests\TestCase;
@@ -64,5 +65,18 @@ class HardeningTest extends TestCase
         $this->assertSame($unknown, SoccerAPIController::getTeamLogo('https://evil.example/cdn.sportmonks.com/a.png', 16, 16));
         $this->assertSame($unknown, SoccerAPIController::getTeamLogo('file:///etc/passwd', 16, 16));
         $this->assertSame($unknown, SoccerAPIController::getTeamLogo(null, 16, 16));
+    }
+
+    public function test_team_logo_probe_result_is_cached(): void
+    {
+        $url = 'https://sportmonks.gumlet.io/images/team.png?height=16&width=16';
+        $unknown = '/images/team_logos/16/Unknown.png';
+
+        // A cached outcome is used without touching the network.
+        Cache::put('team-logo:'.sha1($url), true, 60);
+        $this->assertSame($url, SoccerAPIController::getTeamLogo('https://cdn.sportmonks.io/images/team.png', 16, 16));
+
+        Cache::put('team-logo:'.sha1($url), false, 60);
+        $this->assertSame($unknown, SoccerAPIController::getTeamLogo('https://cdn.sportmonks.io/images/team.png', 16, 16));
     }
 }
