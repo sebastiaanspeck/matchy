@@ -34,6 +34,9 @@ jobs:
       - name: Security advisories (composer)
         run: composer audit --locked
 
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
       - name: Prepare environment
         run: |
           cp .env.example .env

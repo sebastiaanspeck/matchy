@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\LiveServiceProvider;
+use App\Providers\MatchyServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\MatchyServiceProvider::class,
-    App\Providers\LiveServiceProvider::class,
+    AppServiceProvider::class,
+    MatchyServiceProvider::class,
+    LiveServiceProvider::class,
 ];

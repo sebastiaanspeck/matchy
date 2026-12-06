@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Facade;
+use Jenssegers\Agent\Facades\Agent;
+
 return [
 
     'name' => env('APP_NAME', 'Matchy'),
@@ -24,8 +27,8 @@ return [
 
     'maintenance' => ['driver' => 'file'],
 
-    'aliases' => Illuminate\Support\Facades\Facade::defaultAliases()->merge([
-        'Agent' => Jenssegers\Agent\Facades\Agent::class,
+    'aliases' => Facade::defaultAliases()->merge([
+        'Agent' => Agent::class,
     ])->toArray(),
 
 ];
