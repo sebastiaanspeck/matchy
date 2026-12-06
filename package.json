@@ -1,22 +1,12 @@
 {
     "private": true,
     "scripts": {
-        "dev": "npm run development",
-        "development": "cross-env NODE_ENV=development node_modules/webpack/bin/webpack.js --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js",
-        "watch": "npm run development -- --watch",
-        "watch-poll": "npm run watch -- --watch-poll",
-        "hot": "cross-env NODE_ENV=development node_modules/webpack-dev-server/bin/webpack-dev-server.js --inline --hot --config=node_modules/laravel-mix/setup/webpack.config.js",
-        "prod": "npm run production",
-        "production": "cross-env NODE_ENV=production node_modules/webpack/bin/webpack.js --no-progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js"
+        "dev": "npm run build",
+        "build": "sass --load-path=node_modules --style=compressed --no-source-map --quiet-deps --silence-deprecation=import,global-builtin,color-functions,mixed-decls resources/sass/app.scss public/css/app.css",
+        "watch": "npm run build -- --watch"
     },
     "devDependencies": {
-        "axios": "^1.18.0",
         "bootstrap": "^5.3.3",
-        "cross-env": "^7.0",
-        "jquery": "^3.5",
-        "laravel-mix": "^6.0.49",
-        "lodash": "^4.18.1",
-        "popper.js": "^1.12",
-        "vue": "^3.5.13"
+        "sass": "^1.80.0"
     }
 }
