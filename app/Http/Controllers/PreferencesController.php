@@ -14,6 +14,7 @@ class PreferencesController extends BaseController
 
     public function setFavoriteTeams($teamId)
     {
+        $teamId = self::validId($teamId);
         $favorite_teams = $this->getFavoriteTeams();
 
         if (in_array($teamId, $favorite_teams)) {
@@ -33,6 +34,19 @@ class PreferencesController extends BaseController
         return back();
     }
 
+    /**
+     * Only plain numeric ids may be stored (the list is persisted as a
+     * comma-separated string).
+     */
+    private static function validId(mixed $id): string
+    {
+        $id = (string) $id;
+
+        abort_unless(ctype_digit($id) && strlen($id) <= 12, 404);
+
+        return $id;
+    }
+
     public function getFavoriteTeams(): array
     {
         return FilebaseController::getField('favorite_teams');
@@ -40,6 +54,7 @@ class PreferencesController extends BaseController
 
     public function setFavoriteLeagues($leagueId)
     {
+        $leagueId = self::validId($leagueId);
         $favorite_leagues = $this->getFavoriteLeagues();
 
         if (in_array($leagueId, $favorite_leagues)) {
