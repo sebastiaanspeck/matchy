@@ -34,7 +34,7 @@ class HardeningTest extends TestCase
 
     public function test_date_parameter_is_validated(): void
     {
-        $controller = new SoccerAPIController;
+        $controller = app(SoccerAPIController::class);
         $today = Carbon::now()->toDateString();
 
         $this->assertSame('2026-03-01', $controller->getDateFromRequest(Request::create('/x', 'GET', ['date' => '2026-03-01'])));

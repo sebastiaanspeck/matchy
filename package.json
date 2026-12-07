@@ -2,11 +2,14 @@
     "private": true,
     "scripts": {
         "dev": "npm run build",
-        "build": "sass --load-path=node_modules --style=compressed --no-charset --no-source-map --quiet-deps --silence-deprecation=import,global-builtin,color-functions,mixed-decls resources/sass/app.scss public/css/app.css",
-        "watch": "npm run build -- --watch"
+        "build": "npm run build:css && npm run build:js",
+        "build:css": "sass --load-path=node_modules --style=compressed --no-charset --no-source-map --quiet-deps --silence-deprecation=import,global-builtin,color-functions,mixed-decls resources/sass/app.scss public/css/app.css",
+        "build:js": "cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js public/js/app.js",
+        "watch": "npm run build:css -- --watch"
     },
     "devDependencies": {
-        "bootstrap": "^4.6.2",
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.3",
         "sass": "^1.80.0"
     }
 }

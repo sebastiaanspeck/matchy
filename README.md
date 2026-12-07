@@ -83,8 +83,9 @@ so every visitor keeps their own list in an encrypted cookie. Also make sure `AP
 
 ## Stylesheet
 
-`public/css/app.css` is committed and built from `resources/sass/app.scss` with Bootstrap 4.6.x (the 4.x line
-the views are written for). Rebuild it with `npm install && npm run build` (uses the `sass` CLI) and commit the result.
+`public/css/app.css` and `public/js/app.js` are committed. The CSS is built from `resources/sass/app.scss` with
+Bootstrap 5.3 (the `sass` CLI); the JS is Bootstrap's prebuilt bundle. Rebuild both with
+`npm install && npm run build` and commit the result.
 
 ## Special thanks to
 
