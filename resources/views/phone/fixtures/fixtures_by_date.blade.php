@@ -87,7 +87,7 @@
                         </tr>
                     @endif
                     <tr>
-                        <td scope="row">{{date($date_format . " H:i", strtotime($fixture->time->starting_at->date_time))}}
+                        <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($fixture->time->starting_at->date_time))}}</span>
                             @if(in_array($fixture->time->status, array("LIVE", "HT", "ET")))
                                 <span class="live">{{ $fixture->time->status }}</span>
                             @endif
@@ -135,7 +135,7 @@
                         </thead>
                         <tbody>
                         <tr>
-                            <td scope="row">{{date($date_format . " H:i", strtotime($fixture->time->starting_at->date_time))}}
+                            <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($fixture->time->starting_at->date_time))}}</span>
                                 @if(in_array($fixture->time->status, array("LIVE", "HT", "ET")))
                                     <span class="live">{{ $fixture->time->status }}</span>
                                 @endif

@@ -85,7 +85,7 @@
                             </tr>
                         @endif
                         <tr>
-                            <td scope="row">{{date($date_format . " H:i", strtotime($livescore->time->starting_at->date_time))}}
+                            <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($livescore->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($livescore->time->starting_at->date_time))}}</span>
                             @if(in_array($livescore->time->status, array("LIVE", "HT", "ET")))
                                     <span class="live">{{ $livescore->time->status }}</span>
                                 @endif
@@ -132,7 +132,7 @@
                             </thead>
                             <tbody>
                             <tr>
-                                <td scope="row">{{date($date_format . " H:i", strtotime($livescore->time->starting_at->date_time))}}
+                                <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($livescore->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($livescore->time->starting_at->date_time))}}</span>
                                     @if(in_array($livescore->time->status, array("LIVE", "HT", "ET")))
                                         <span class="live">{{ $livescore->time->status }}</span>
                                     @endif

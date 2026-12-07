@@ -446,8 +446,10 @@ class SoccerAPIController extends BaseController
         return $transString;
     }
 
-    public static function getCountryFlag(string $country): string
+    public static function getCountryFlag(?string $country): string
     {
+        $country ??= '';
+
         if (str_contains($country, ' ')) {
             $country = str_replace(' ', '-', $country);
         }

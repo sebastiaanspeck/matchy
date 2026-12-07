@@ -155,6 +155,12 @@ caption {
 .td-away { text-align: left; }
 .td-action { text-align: right; }
 .td-narrow { width: 1%; white-space: nowrap; }
+
+/* Narrow screens: keep scores on one line and give the team columns more room */
+@media (max-width: 575.98px) {
+    .td-score { white-space: nowrap; padding-left: .25rem; padding-right: .25rem; }
+    .table-sm td { padding: .25rem .2rem; font-size: .85rem; }
+}
 .thead-hidden { visibility: collapse; }
 
 /* Error text */

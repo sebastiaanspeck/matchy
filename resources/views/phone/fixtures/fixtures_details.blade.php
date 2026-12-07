@@ -109,18 +109,18 @@
                 $awayTeam->name = \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("countries", $awayTeam->name);
             }
 
-            isset($fixture->lineup->data) ? $lineup = $fixture->lineup->data : $lineup = null;
+            $lineup = $fixture->lineup->data ?? [];
 
-            isset($fixture->bench->data) ? $bench = $fixture->bench->data : $bench = null;
-            isset($fixture->sidelined->data) ? $sidelined = $fixture->sidelined->data : $sidelined = null;
+            $bench = $fixture->bench->data ?? [];
+            $sidelined = $fixture->sidelined->data ?? [];
 
-            isset($fixture->events->data) ? $events = $fixture->events->data : $events = null;
+            $events = $fixture->events->data ?? [];
 
-            isset($fixture->localCoach->data) ? $localCoach = $fixture->localCoach->data : $localCoach = null;
-            isset($fixture->visitorCoach->data) ? $visitorCoach = $fixture->visitorCoach->data : $localCoach = null;
+            $localCoach = $fixture->localCoach->data ?? null;
+            $visitorCoach = $fixture->visitorCoach->data ?? null;
 
-            isset($fixture->stats->data) ? $stats = $fixture->stats->data : $stats = null;
-            isset($fixture->comments->data) ? $comments = $fixture->comments->data : $comments = null;
+            $stats = $statistics = $fixture->statistics->data ?? $fixture->stats->data ?? [];
+            $comments = $fixture->comments->data ?? [];
             isset($fixture->highlights->data) ? $highlights = $fixture->highlights->data : $highlights = null;
 
             isset($fixture->referee->data) ? $referee = $fixture->referee->data : $referee = null;
@@ -142,7 +142,7 @@
         <div id="heading" class="text-center">
             <h3><a href=" {{ route("leaguesDetails", ["id" => $league->id]) }} "> {{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("leagues", $league->name) }} </a></h3>
                 <table class="mx-auto">
-                    @if(@getimagesize($homeTeam->logo_path) && @getimagesize($awayTeam->logo_path))
+                    @if(! empty($homeTeam->logo_path) && ! empty($awayTeam->logo_path))
                         <tr>
                             <td width="49%"><img style="max-height: 200px; max-width: 200px" alt="homeTeam-logo" src={{ $homeTeam->logo_path }}></td>
                             <td width="2%"><h3> - </h3></td>
@@ -252,140 +252,117 @@
                 @endif
             </div>
             <div class="tab-pane fade" id="statistics" role="tabpanel" aria-labelledby="statistics-tab">
-                @if(count($stats) > 0)
+                @if(count($statistics) > 0)
+            <li class="nav-item">
+                <a class="nav-link" id="statistics-tab" data-bs-toggle="tab" href="#statistics" role="tab" aria-controls="statistics" aria-selected="true">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("application", "Statistics") }}</a>
+            </li>
+            @endif
+            @if(count($lineup) > 1)
+                <li class="nav-item">
+                    <a class="nav-link" id="lineups-tab" data-bs-toggle="tab" href="#lineups" role="tab" aria-controls="lineups" aria-selected="true">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("application", "Lineups") }}</a>
+                </li>
+            @endif
+            @if(count($h2h_fixtures) > 0)
+                <li class="nav-item">
+                    <a class="nav-link" id="head2head-tab" data-bs-toggle="tab" href="#head2head" role="tab" aria-controls="head2head" aria-selected="true">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("application", "H2H") }}</a>
+                </li>
+            @endif
+        </ul>
+
+        {{-- Tab panes --}}
+        <div class="tab-content" id="tab_content">
+            <div class="tab-pane fade show active" id="match_summary" role="tabpanel" aria-labelledby="match_summary-tab">
+                @if(count($events) > 0)
+                    <div class="timeline">
+                        @foreach($events as $event)
+                            @if(in_array($event->type, array("pen_shootout_goal", "pen_shootout_miss")))
+                                @continue
+                            @endif
+                            @if($event->team_id == $homeTeam->id)
+                                <div class="row g-0 justify-content-end justify-content-md-around align-items-start timeline-nodes-left">
+                            @else
+                                <div class="row g-0 justify-content-end justify-content-md-around align-items-start timeline-nodes-right">
+                            @endif
+                                    <div class="col-10 col-md-5 order-3 order-md-1 timeline-content">
+                                        <span class="text-light timeline-content-span">{{$event->minute}}@if(!is_null($event->extra_minute))+{{$event->extra_minute}}@endif&apos;</span>
+                                        @if($event->type == "substitution")
+                                            <span>{{$event->player_name}} <img src="/images/events/substitution-in.svg" alt="substitution-in"> {{$event->related_player_name}} <img src="/images/events/substitution-out.svg" alt="substitution-out"></span>
+                                        @else
+                                            <span>{{$event->player_name}}</span>
+                                        @endif
+                                    </div>
+                                    <div class="col-2 col-sm-1 px-md-3 order-1 timeline-image text-md-center">
+                                        <img src="/images/events/{{$event->type}}.svg" class="img-fluid" alt="img">
+                                    </div>
+                                    <div class="col-10 col-md-5 order-1"></div>
+                                </div>
+                        @endforeach
+                    </div>
+                @else
+                    <span class="fw-bold">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("application", "Match Summary") }} @choice("application.msg_no_data", 1)</span>
+                @endif
+            </div>
+            <div class="tab-pane fade" id="statistics" role="tabpanel" aria-labelledby="statistics-tab">
+                @if(count($statistics) > 0)
                     @php
-                        $value_as_percentage = array('passes-percentage', 'possessiontime');
-                        $stats_array = array();
-                        foreach($stats as $stat) {
-                            foreach($stat as $key=>$value) {
-                                if($key == "fixture_id") {
-                                    continue;
-                                }
-                                if(is_object($value)) {
-                                    foreach($value as $stat_key => $stat_value) {
-                                        if(is_null($stat_value)) {
-                                            continue;
-                                        } else {
-                                            $search_key = $key . "-" . $stat_key;
-                                            $k = \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("statistics", $search_key);
-                                            if(in_array($search_key, $value_as_percentage)) {
-                                                $stat_value = $stat_value . '%';
-                                            }
-                                            if(!isset($stats_array[$k])) {
-                                                $stats_array[$k] = $stat_value;
-                                            } elseif (is_array($stats_array[$k])) {
-                                                $stats_array[$k][] = $stat_value;
-                                            } else {
-                                                $stats_array[$k] = [$stats_array[$k], $stat_value];
-                                            }
-                                        }
-
-                                    }
-                                } else {
-                                    if(is_null($value)) {
-                                        continue;
-                                    } else {
-                                        $k = \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("statistics", $key);
-                                        if(in_array($key, $value_as_percentage)) {
-                                            $value = $stat_value . '%';
-                                        }
-                                        if(!isset($stats_array[$k])) {
-                                            $stats_array[$k] = $value;
-                                        } elseif (is_array($stats_array[$k])) {
-                                            $stats_array[$k][] = $value;
-                                        } else {
-                                            $stats_array[$k] = [$stats_array[$k], $value];
-                                        }
-                                    }
-
-                                }
+                        $stats_by_type = [];
+                        foreach ($statistics as $stat) {
+                            $typeId   = $stat->type_id ?? $stat->data_type_id;
+                            $devName  = strtolower(str_replace('_', '-', $stat->type->data->developer_name ?? ''));
+                            $label    = \Illuminate\Support\Facades\Lang::has('statistics.' . $devName)
+                                ? trans('statistics.' . $devName)
+                                : ($stat->type->data->name ?? ('Stat ' . $typeId));
+                            $isPct    = str_contains(strtoupper($stat->type->data->developer_name ?? ''), 'POSSESSION')
+                                     || str_contains(strtoupper($stat->type->data->developer_name ?? ''), 'PERCENTAGE')
+                                     || str_contains(strtoupper($stat->type->data->developer_name ?? ''), 'ACCURACY');
+                            if (!isset($stats_by_type[$typeId])) {
+                                $stats_by_type[$typeId] = ['label' => $label, 'home' => null, 'away' => null, 'is_pct' => $isPct];
                             }
-                        }
-                        if($stats_array["team_id"][0] != $homeTeam->id) {
-                            $home_team_i = 1;
-                            $away_team_i = 0;
-                        } else {
-                            $home_team_i = 0;
-                            $away_team_i = 1;
+                            if ($stat->participant_id == $homeTeam->id) {
+                                $stats_by_type[$typeId]['home'] = $stat->value;
+                            } elseif ($stat->participant_id == $awayTeam->id) {
+                                $stats_by_type[$typeId]['away'] = $stat->value;
+                            }
                         }
                     @endphp
                     <table class="table table-sm table-borderless">
-                        @foreach ($stats_array as $label => $stat)
-                            @if ($label == "team_id")
+                        @foreach ($stats_by_type as $row)
+                            @if ($row['home'] === null && $row['away'] === null)
                                 @continue
-                            @else
-                                @php
-                                    $home_stat = $stat[$home_team_i];
-                                    $away_stat = $stat[$away_team_i];
-
-                                    if(strpos($home_stat, '%') !== false or strpos($away_stat, '%')) {
-                                        $home_stat_percentage = substr_replace($home_stat ,"", -1);
-                                        $away_stat_percentage = substr_replace($away_stat ,"", -1);
-                                        if($home_stat_percentage < $away_stat_percentage) {
-                                            $color_home = "bg-danger";
-                                            $color_away = "bg-success";
-                                        }
-                                        elseif ($home_stat_percentage > $away_stat_percentage) {
-                                            $color_home = "bg-success";
-                                            $color_away = "bg-danger";
-                                        } else {
-                                            $color_home = "bg-primary";
-                                            $color_away = "bg-primary";
-                                        }
-                                    } else {
-                                        $total_stat = $home_stat + $away_stat;
-
-                                        if($home_stat == 0) {
-                                            $home_stat_percentage = 0;
-                                        } else {
-                                            $home_stat_percentage = $home_stat / $total_stat * 100;
-                                        }
-
-                                        if($away_stat == 0) {
-                                            $away_stat_percentage = 0;
-                                        } else {
-                                            $away_stat_percentage = $away_stat / $total_stat * 100;
-                                        }
-
-                                        if($home_stat < $away_stat) {
-                                            $color_home = "bg-danger";
-                                            $color_away = "bg-success";
-                                        }
-                                        elseif ($home_stat > $away_stat) {
-                                            $color_home = "bg-success";
-                                            $color_away = "bg-danger";
-                                        } else {
-                                            $color_home = "bg-primary";
-                                            $color_away = "bg-primary";
-                                        }
-                                    }
-                                @endphp
-                                <tr>
-                                    <td colspan="2" class="text-start">
-                                        <span>{{$home_stat}}</span>
-                                    </td>
-                                    <td colspan="2" class="text-center">
-                                        <span>{{$label}}</span>
-                                    </td>
-                                    <td colspan="2" class="text-end">
-                                        <span>{{$away_stat}}</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3" style="width: 50%">
-                                        <div class="progress" style="direction: rtl; height:10px">
-                                            <div class="progress-bar {{$color_home}}" role="progressbar" style="width: {{$home_stat_percentage}}%;" aria-valuenow="{{$home_stat_percentage}}" aria-valuemin="0" aria-valuemax="100"></div>
-                                        </div>
-                                    </td>
-                                    <td colspan="3" style="width: 50%">
-                                        <div class="progress" style="direction: ltr; height:10px">
-                                            <div class="progress-bar {{$color_away}}" role="progressbar" style="width: {{$away_stat_percentage}}%;" aria-valuenow="{{$away_stat_percentage}}" aria-valuemin="0" aria-valuemax="100"></div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                </tr>
                             @endif
+                            @php
+                                $home_val = $row['home'] ?? 0;
+                                $away_val = $row['away'] ?? 0;
+                                if ($row['is_pct']) {
+                                    $home_pct = (float) $home_val;
+                                    $away_pct = (float) $away_val;
+                                } else {
+                                    $total    = ($home_val + $away_val) ?: 1;
+                                    $home_pct = $home_val / $total * 100;
+                                    $away_pct = $away_val / $total * 100;
+                                }
+                                $color_home = $home_val > $away_val ? 'bg-success' : ($home_val < $away_val ? 'bg-danger' : 'bg-primary');
+                                $color_away = $away_val > $home_val ? 'bg-success' : ($away_val < $home_val ? 'bg-danger' : 'bg-primary');
+                                $home_display = $row['is_pct'] ? $home_val . '%' : $home_val;
+                                $away_display = $row['is_pct'] ? $away_val . '%' : $away_val;
+                            @endphp
+                            <tr>
+                                <td colspan="2" class="text-start"><span>{{ $home_display }}</span></td>
+                                <td colspan="2" class="text-center"><span>{{ $row['label'] }}</span></td>
+                                <td colspan="2" class="text-end"><span>{{ $away_display }}</span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="width: 50%">
+                                    <div class="progress" style="direction: rtl; height:10px">
+                                        <div class="progress-bar {{ $color_home }}" role="progressbar" style="width: {{ $home_pct }}%;" aria-valuenow="{{ $home_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </td>
+                                <td colspan="3" style="width: 50%">
+                                    <div class="progress" style="direction: ltr; height:10px">
+                                        <div class="progress-bar {{ $color_away }}" role="progressbar" style="width: {{ $away_pct }}%;" aria-valuenow="{{ $away_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </td>
+                            </tr>
                         @endforeach
                     </table>
                 @else
@@ -798,7 +775,7 @@
                                 </tr>
                             @endif
                             <tr>
-                                <td scope="row">{{date($date_format . " H:i", strtotime($h2h_fixture->time->starting_at->date_time))}}</td>
+                                <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($h2h_fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($h2h_fixture->time->starting_at->date_time))}}</span></td>
                                 {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
                                 <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a></td>
                                 {{-- show score, if FT_PEN -> show penalty score, if AET -> show (ET) --}}
@@ -847,7 +824,7 @@
                                 </thead>
                                 <tbody>
                                 <tr>
-                                    <td scope="row">{{date($date_format . " H:i", strtotime($h2h_fixture->time->starting_at->date_time))}}</td>
+                                    <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($h2h_fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($h2h_fixture->time->starting_at->date_time))}}</span></td>
                                     {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
                                     <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a></td>
                                     {{-- show score, if FT_PEN -> show penalty score, if AET -> show (ET) --}}

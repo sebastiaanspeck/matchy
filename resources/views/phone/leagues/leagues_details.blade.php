@@ -116,7 +116,7 @@
                                 </tr>
                             @endif
                             <tr>
-                                <td scope="row">{{date($date_format . " H:i", strtotime($last_fixture->time->starting_at->date_time))}}</td>
+                                <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($last_fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($last_fixture->time->starting_at->date_time))}}</span></td>
                                 {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
                                 <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a></td>
                                 {{-- show score, if FT_PEN -> show penalty score, if AET -> show (ET) --}}
@@ -154,7 +154,7 @@
                                         </tr>
                                     @endif
                                     <tr>
-                                        <td scope="row">{{date($date_format . " H:i", strtotime($last_fixture->time->starting_at->date_time))}}</td>
+                                        <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($last_fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($last_fixture->time->starting_at->date_time))}}</span></td>
                                         {{-- show winning team in green, losing team in red, if draw, show both in orange --}}
                                         <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}" class={{$homeTeamClass}}>{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a></td>
                                         {{-- show score, if FT_PEN -> show penalty score, if AET -> show (ET) --}}
@@ -198,7 +198,7 @@
                                 </tr>
                             @endif
                             <tr>
-                                <td scope="row">{{date($date_format . " H:i", strtotime($upcoming_fixture->time->starting_at->date_time))}}</td>
+                                <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($upcoming_fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($upcoming_fixture->time->starting_at->date_time))}}</span></td>
                                 <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}">{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a></td>
                                 <td scope="row" class="td-score"> - </td>
                                 <td scope="row" class="td-away"><a href="{{route("teamsDetails", ["id" => $awayTeam->id])}}"><img src="{{ $awayTeamLogo }}" alt="team_logo">&nbsp;{{$awayTeam->name}}</a></td>
@@ -233,7 +233,7 @@
                                 </thead>
                                 <tbody>
                                 <tr>
-                                    <td scope="row">{{date($date_format . " H:i", strtotime($upcoming_fixture->time->starting_at->date_time))}}</td>
+                                    <td scope="row"><span class="text-nowrap">{{date($date_format, strtotime($upcoming_fixture->time->starting_at->date_time))}}</span> <span class="text-nowrap">{{date("H:i", strtotime($upcoming_fixture->time->starting_at->date_time))}}</span></td>
                                     <td scope="row" class="td-action"><a href="{{route("teamsDetails", ["id" => $homeTeam->id])}}">{{$homeTeam->name}}&nbsp;<img src="{{ $homeTeamLogo }}" alt="team_logo"></a></td>
                                     <td scope="row" class="td-score"> - </td>
                                     <td scope="row" class="td-away"><a href="{{route("teamsDetails", ["id" => $awayTeam->id])}}"><img src="{{ $awayTeamLogo }}" alt="team_logo">&nbsp;{{$awayTeam->name}}</a></td>

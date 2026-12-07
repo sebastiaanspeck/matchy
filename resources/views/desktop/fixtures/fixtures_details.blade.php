@@ -141,7 +141,7 @@
         <div id="heading" class="text-center">
             <h3><form method="POST" action="{{ route("setFavoriteLeagues", ["id" => $league->id]) }}" class="favorite-form">@csrf<button type="submit" class="favorite-btn"><i class="{{ $favorite_league }} fa-star fa-fw fa-xs" aria-hidden="true" style="transform: translate(10%, -10%);"></i></button></form>&nbsp;<a href="{{ route("leaguesDetails", ["id" => $league->id]) }}">{{ \App\Http\Controllers\SoccerAPI\SoccerAPIController::translateString("leagues", $league->name) }}</a></h3>
                 <table class="mx-auto">
-                    @if(@getimagesize($homeTeam->logo_path) && @getimagesize($awayTeam->logo_path))
+                    @if(! empty($homeTeam->logo_path) && ! empty($awayTeam->logo_path))
                         <tr>
                             <td width="49%"><img style="max-height: 200px; max-width: 200px" alt="homeTeam-logo" src={{ $homeTeam->logo_path }}></td>
                             <td width="2%"><h3> - </h3></td>
